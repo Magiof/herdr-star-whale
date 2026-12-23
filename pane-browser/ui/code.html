@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>코드</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--background);color:var(--foreground);font:13px/1.6 -apple-system,"Apple SD Gothic Neo",sans-serif;overflow:hidden}
+header{height:34px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--border);color:var(--dim);font-size:12.5px;user-select:none;cursor:default}
+#path{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}#path bdi b{color:var(--foreground);font-weight:600}
+#mark{color:var(--ansi3)}button{all:unset;padding:3px 8px;border-radius:6px;color:var(--muted);cursor:pointer}button:hover{background:var(--raised);color:var(--foreground)}
+main{height:calc(100% - 34px);overflow:auto;position:relative}
+.sheet{display:flex;align-items:flex-start;min-width:max-content;min-height:100%;position:relative;font:13.5px/21px "JetBrains Mono","SF Mono",Menlo,"Apple SD Gothic Neo",monospace;tab-size:2}
+pre{margin:0;font:inherit;padding:8px 0 40px}
+#nums{position:sticky;left:0;z-index:1;background:var(--background);color:var(--dim);opacity:.99;text-align:right;padding-left:16px;padding-right:16px;user-select:none;min-width:58px}
+#code{padding-right:32px}#line{position:absolute;left:0;right:0;height:21px;background:var(--raised);box-shadow:inset 2px 0 var(--accent);display:none}
+#nums,#code{position:relative}#nums{position:sticky}
+#none{display:none;height:100%;place-items:center;color:var(--dim)}
+::selection{background:var(--selected)}
+.hljs-comment,.hljs-quote{color:var(--dim)}.hljs-keyword,.hljs-selector-tag,.hljs-literal,.hljs-doctag{color:var(--ansi5)}.hljs-string,.hljs-regexp,.hljs-addition{color:var(--ansi2)}
+.hljs-title,.hljs-section,.hljs-name{color:var(--ansi4)}.hljs-type,.hljs-built_in,.hljs-title.class_,.hljs-meta{color:var(--ansi3)}.hljs-number,.hljs-deletion{color:var(--ansi1)}.hljs-attr,.hljs-attribute,.hljs-variable,.hljs-property,.hljs-symbol,.hljs-bullet,.hljs-link{color:var(--ansi6)}
+.hljs-emphasis{font-style:italic}.hljs-strong{font-weight:700}
+</style>
+<header><span id="path"></span><span id="mark"></span><span id="info"></span><button id="copy">경로 복사</button><button id="finder">Finder</button></header>
+<main><div class="sheet"><div id="line"></div><pre id="nums"></pre><pre id="code"></pre></div><div id="none"></div></main>
+<script src="pane://ui/highlight.min.js"></script><script src="pane://ui/more-languages.js"></script>
+<script>
+const $=i=>document.getElementById(i),pb=m=>webkit.messageHandlers.pb.postMessage(m),q=new URLSearchParams(location.search),path=q.get('path');
+const LANG={ts:'typescript',tsx:'typescript',mts:'typescript',cts:'typescript',js:'javascript',jsx:'javascript',mjs:'javascript',cjs:'javascript',yml:'yaml',md:'markdown',sh:'bash',zsh:'bash',py:'python',rb:'ruby',kt:'kotlin',rs:'rust',html:'xml',vue:'xml',svelte:'xml',svg:'xml',plist:'xml',toml:'ini',env:'ini',prisma:'typescript',tf:'ini',h:'c',hpp:'cpp',jsonc:'json',conf:'nginx'};
+let sig=null;
+function jump(n){if(!n)return;const l=$('line'),m=document.querySelector('main'),c=getComputedStyle($('nums')),h=($('nums').getBoundingClientRect().height-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom))/$('nums').textContent.split('\n').length;l.style.display='block';l.style.height=h+'px';l.style.top=parseFloat(c.paddingTop)+(n-1)*h+'px';m.scrollTop=Math.max(0,(n-1)*h-m.clientHeight/3)}
+window.jump=jump;
+async function load(first){
+  const r=await pb({op:'read',path,sig});if(r.same)return;sig=r.sig;
+  const cut=r.shown.lastIndexOf('/')+1;$('path').innerHTML='<bdi></bdi>';const b=$('path').firstChild;b.append(r.shown.slice(0,cut));const n=document.createElement('b');n.textContent=r.shown.slice(cut);b.append(n);
+  $('mark').textContent=r.mark||'';
+  if(r.error){$('none').textContent=r.error;$('none').style.display='grid';document.querySelector('.sheet').style.display='none';$('info').textContent='';return}
+  $('none').style.display='none';document.querySelector('.sheet').style.display='flex';
+  const name=path.split('/').pop(),ext=/^Dockerfile/.test(name)?'dockerfile':name.includes('.')?name.split('.').pop().toLowerCase():'',lang=LANG[ext]||ext,t=r.text.replace(/\n$/,''),lines=t.split('\n').length;
+  if(t.length<400000&&hljs.getLanguage(lang))$('code').innerHTML=hljs.highlight(t,{language:lang,ignoreIllegals:true}).value;else $('code').textContent=t;
+  $('nums').textContent=Array.from({length:lines},(_,i)=>i+1).join('\n');$('info').textContent=lines.toLocaleString()+'줄';
+  if(first)jump(+q.get('line'));
+}
+$('copy').onclick=async()=>{await pb({op:'copy',path});$('copy').textContent='복사됨';setTimeout(()=>$('copy').textContent='경로 복사',1200)};
+$('finder').onclick=()=>pb({op:'finder',path});
+load(true);setInterval(()=>{if(!document.hidden)load()},1000);
+</script>
