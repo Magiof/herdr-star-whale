@@ -51,7 +51,7 @@ function contentOf(name, node) {
 
 // The files panel nests too deep for a command inside the top or bottom dock.
 // Writing the layout's file does the same: the app picks it up right away.
-function setLayout(root) {
+export function setLayout(root) {
   if (depth({ layout: tidy(root) }) <= 16) return run("layout.set", { layout: root });
   const path = `${appHome()}/layouts/${shared("layout")}.json`;
   post(async () => { await writeTextFile(path, `${JSON.stringify(root, null, 2)}\n`, await readTextFile(path)); });

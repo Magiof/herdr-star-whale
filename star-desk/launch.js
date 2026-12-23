@@ -7,6 +7,7 @@ import * as D from "./state.js";
 import { drop, G, openLink, serve, syncAll } from "./glass.js";
 import { see } from "./view.js";
 import { report } from "./panebrowser.js";
+import { frames } from "./frame.js";
 
 const { S } = D;
 
@@ -29,6 +30,7 @@ export default class Launch {
     cx.spawn(cx => D.restore(cx));
     cx.spawn(cx => serve(cx, () => S.launcher === mine));
     report(cx, () => S.launcher === mine);
+    frames(cx, () => S.launcher === mine);
   }
 
   close() {
