@@ -57,7 +57,7 @@ def show(r):
 
 def main(a):
     if a and a[0] in ("-h", "--help", "help"): return print(__doc__.strip())
-    need = {"tabs": 0, "tab": 1, "closetab": 0, "files": 0, "picture": 1, "address": 1, "find": 1, "snapshot": 0, "text": 0, "click": 1, "fill": 2, "eval": 1, "shot": 1, "info": 0, "back": 0, "forward": 0, "reload": 0, "close": 0}
+    need = {"tabs": 0, "tab": 1, "closetab": 0, "files": 0, "picture": 1, "address": 1, "find": 1, "key": 1, "snapshot": 0, "text": 0, "click": 1, "fill": 2, "eval": 1, "shot": 1, "info": 0, "back": 0, "forward": 0, "reload": 0, "close": 0}
     if a and a[0] == "ls":
         for f in glob.glob(SOCKS + "*.sock"):
             t = os.path.basename(f)[:-5]
@@ -71,7 +71,7 @@ def main(a):
         if op == "eval": q["js"] = v[0]
         if op in ("click", "fill"): q["target"] = v[0]
         if op == "fill": q["value"] = v[1]
-        if op in ("address", "find"): q["value"] = v[0]
+        if op in ("address", "find", "key"): q["value"] = v[0]
         if op == "tab": q["n"] = v[0]
         if op in ("shot", "picture"): q["path"] = os.path.abspath(v[0])
         return show(send(t, q))

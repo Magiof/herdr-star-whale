@@ -22,11 +22,14 @@ func searchURL(_ t: String) -> URL {
   c.percentEncodedQuery = c.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B"); return c.url!
 }
 
+// 한글 입력 상태에서는 ⌘P가 "ㅔ"로 들어온다. 영문이 아니면 눌린 키의 자리로 글자를 정한다.
+let keyLetters: [UInt16: String] = [0: "a", 1: "s", 2: "d", 3: "f", 4: "h", 5: "g", 6: "z", 7: "x", 8: "c", 9: "v", 11: "b", 12: "q", 13: "w", 14: "e", 15: "r", 16: "y", 17: "t", 31: "o", 32: "u", 34: "i", 35: "p", 37: "l", 38: "j", 40: "k", 45: "n", 46: "m"]
+func shortcut(_ e: NSEvent) -> String? { let c = e.charactersIgnoringModifiers?.lowercased(); if let c = c, !c.isEmpty, c.allSatisfy({ $0.isASCII }) { return c }; return keyLetters[e.keyCode] ?? c }
 final class Panel: NSPanel {
   override var canBecomeKey: Bool { true }
   var onKey: ((String) -> Bool)?
   override func performKeyEquivalent(with e: NSEvent) -> Bool {
-    if e.modifierFlags.contains(.command), let c = e.charactersIgnoringModifiers?.lowercased() {
+    if e.modifierFlags.contains(.command), let c = shortcut(e) {
       let m: [String: Selector] = ["c": #selector(NSText.copy(_:)), "v": #selector(NSText.paste(_:)), "x": #selector(NSText.cut(_:)), "a": #selector(NSText.selectAll(_:))]
       if let s = m[c], NSApp.sendAction(s, to: nil, from: self) { return true }
       if onKey?(c) == true { return true }

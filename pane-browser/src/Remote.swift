@@ -45,6 +45,9 @@ extension App {
     // 파일 목록에서 이름으로 찾아 맨 위 것을 연다 (화면의 파일 찾기와 같은 길)
     case "find": drawerOpen(true); drawer.callAsyncJavaScript("await find(); const q=document.getElementById('q'); q.value=v; q.oninput(); const r=[...document.querySelectorAll('.r')].slice(0,5).map(x=>x.dataset.p); q.onkeydown({key:'Enter',preventDefault(){}}); q.value=''; draw(); return r.join('\\n')", arguments: ["v": q["value"] as? String ?? ""], in: nil, in: .page) { r in
       switch r { case .success(let v): reply(["result": v]); case .failure(let e): reply(["error": e.localizedDescription]) } }
+    // 점검용: ⌘와 함께 키를 누른 것과 같은 길을 탄다. 값은 "글자 키번호"
+    case "key": let a = (q["value"] as? String ?? "").split(separator: " ").map(String.init); guard a.count == 2, let k = UInt16(a[1]), let e = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: panel.windowNumber, context: nil, characters: a[0], charactersIgnoringModifiers: a[0], isARepeat: false, keyCode: k) else { reply(["error": "예: key \"ㅔ 35\""]); return }
+      reply(["result": panel.performKeyEquivalent(with: e) ? "처리됨" : "무시됨"])
     case "tabs": reply(["result": tabs.enumerated().map { "\($0.offset == at ? "*" : " ") \($0.offset + 1)  \($0.element.title)  \($0.element.file.map(files.short) ?? $0.element.web.url?.absoluteString ?? "")" }.joined(separator: "\n")])
     case "tab": let i = (Int(q["n"] as? String ?? "") ?? 0) - 1; if tabs.indices.contains(i) { select(i); reply(["result": "ok"]) } else { reply(["error": "그런 탭이 없습니다"]) }
     case "closetab": reply(["result": "ok"]); shut(at)

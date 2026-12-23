@@ -217,7 +217,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
 
   // ---- 파일 목록
   @objc func toggleFiles() { drawerOpen(drawer.isHidden) }
-  func drawerOpen(_ on: Bool) { drawer.isHidden = !on; drawerW.constant = on ? min(230, max(150, panel.frame.width * 0.36)) : 0; filesB.contentTintColor = theme[on ? "accent" : "muted"]; if on { drawer.evaluateJavaScript("refresh()"); if !tabs.isEmpty, let f = tab.file { reveal(f) } } }
+  func drawerOpen(_ on: Bool) { if !on, !tabs.isEmpty, !drawer.isHidden, !editing { panel.makeFirstResponder(web) }; drawer.isHidden = !on; drawerW.constant = on ? min(230, max(150, panel.frame.width * 0.36)) : 0; filesB.contentTintColor = theme[on ? "accent" : "muted"]; if on { drawer.evaluateJavaScript("refresh()"); if !tabs.isEmpty, let f = tab.file { reveal(f) } } }
   func reveal(_ f: String) { if !drawer.isHidden { drawer.callAsyncJavaScript("await reveal(p)", arguments: ["p": files.short(f)], in: nil, in: .page) } }
   @objc func wide() { bg.async { let id = text(run([NSHomeDirectory() + "/.local/bin/herdr-app", "ls"])); guard let o = try? JSONSerialization.jsonObject(with: Data(id.utf8)) as? Node else { return }
     for s in o["spaces"] as? [Node] ?? [] { for t in s["tabs"] as? [Node] ?? [] { for x in t["terminals"] as? [Node] ?? [] where x["terminal"] as? String == myTerm { _ = run([NSHomeDirectory() + "/.local/bin/herdr-app", "do", "pane.zoom", "{\"pane\":\"\(x["pane"] as? String ?? "")\"}"]) } } } } }
