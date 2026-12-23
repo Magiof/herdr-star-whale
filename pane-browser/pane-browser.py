@@ -57,7 +57,7 @@ def show(r):
 
 def main(a):
     if a and a[0] in ("-h", "--help", "help"): return print(__doc__.strip())
-    need = {"tabs": 0, "tab": 1, "closetab": 0, "files": 0, "picture": 1, "address": 1, "find": 1, "key": 1, "snapshot": 0, "text": 0, "click": 1, "fill": 2, "eval": 1, "shot": 1, "info": 0, "back": 0, "forward": 0, "reload": 0, "close": 0}
+    need = {"tabs": 0, "tab": 1, "closetab": 0, "files": 0, "picture": 1, "address": 1, "find": 1, "use": 0, "key": 1, "snapshot": 0, "text": 0, "click": 1, "fill": 2, "eval": 1, "shot": 1, "info": 0, "back": 0, "forward": 0, "reload": 0, "close": 0}
     if a and a[0] == "ls":
         for f in glob.glob(SOCKS + "*.sock"):
             t = os.path.basename(f)[:-5]

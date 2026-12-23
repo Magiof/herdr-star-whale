@@ -102,7 +102,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
   var panel: Panel!, addr = Field(), last = NSRect.zero, shown = false, lastHost = CGRect.zero, still = 0, status: Node?, spot: Place?, floats: [CGRect]?, hostSize = CGSize.zero, server: Server?
   let bg = DispatchQueue(label: "herdr"), io = DispatchQueue(label: "files", attributes: .concurrent), files = Files(), pages = LocalPages()
   var tabs: [Tab] = [], buttons: [TabButton] = [], at = 0, bar: TabBar!, tool = NSView(), pill = NSView(), hold = NSView(), drawer: WKWebView!, drawerW: NSLayoutConstraint!, toolH: NSLayoutConstraint!, line = NSView(), lineW: NSLayoutConstraint!
-  var backB: IconButton!, fwdB: IconButton!, relB: IconButton!, filesB: IconButton!, zoomB: IconButton!, editing = false, finding = false, saved: URL?
+  var backB: IconButton!, fwdB: IconButton!, relB: IconButton!, filesB: IconButton!, zoomB: IconButton!, editing = false, finding = false, claimed = Date.distantPast, focused: Bool?, saved: URL?
   let zoom = env("PB_ZOOM", 0.8)
   var tab: Tab { tabs[at] }; var web: WKWebView { tab.web }
 
@@ -138,7 +138,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
       addr.leadingAnchor.constraint(equalTo: pill.leadingAnchor, constant: 10), addr.trailingAnchor.constraint(equalTo: pill.trailingAnchor, constant: -10), addr.centerYAnchor.constraint(equalTo: pill.centerYAnchor)] + [backB!, fwdB!, relB!, ext].map { $0.centerYAnchor.constraint(equalTo: pill.centerYAnchor) })
     panel.contentView = root
     panel.onKey = { [weak self] k in self?.key(k) ?? false }
-    panel.initialFirstResponder = nil; panel.autorecalculatesKeyViewLoop = false; openAny(url)
+    panel.onUse = { [weak self] in self?.claim() }; panel.initialFirstResponder = nil; panel.autorecalculatesKeyViewLoop = false; openAny(url)
     watch(); server = Server(self)
     Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in self?.place() }
   }
@@ -290,7 +290,17 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
   // ---- Herdr 칸에 맞추기. 상태는 0.2초마다 별도 줄에서 읽는다
   func watch() { let host = hostSize; bg.async { let st = herdrStatus(), p = st.flatMap { host.width > 0 ? myPlace(host, $0) : nil }
     let f = st.flatMap(live).flatMap { $0["windows"] as? [Node] }.map { $0.map { CGRect(x: num($0["x"]) ?? 0, y: num($0["y"]) ?? 0, width: num($0["w"]) ?? 0, height: num($0["h"]) ?? 0) } }
-    DispatchQueue.main.async { self.status = st; self.spot = p; self.floats = f; self.place(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.watch() } } } }
+    DispatchQueue.main.async { self.status = st; self.spot = p; self.floats = f; self.place(); self.follow(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.watch() } } } }
+  // 브라우저를 쓰기 시작하면 Herdr의 선택 테두리도 이 칸으로 옮긴다
+  func claim() {
+    guard shown, let p = spot, !p.pane.isEmpty, status?["focused_pane"] as? String != p.pane, Date().timeIntervalSince(claimed) > 0.5 else { return }
+    claimed = Date(); bg.async { _ = run([NSHomeDirectory() + "/.local/bin/herdr-app", "do", "pane.focus", "{\"terminal\":\"\(myTerm)\"}"]) } }
+  // 반대로 Herdr에서 선택이 바뀌면 키보드 입력도 따라간다
+  func follow() {
+    guard shown, let p = spot, !p.pane.isEmpty, let now = status?["focused_pane"] as? String else { focused = nil; return }
+    let was = focused; focused = now == p.pane; if was == focused || was == nil && focused == false { return }
+    if focused == true { if !panel.isKeyWindow, NSWorkspace.shared.frontmostApplication?.localizedName == "Herdr" { panel.makeKey() } }
+    else if panel.isKeyWindow, panel.attachedSheet == nil { panel.orderOut(nil); panel.orderFrontRegardless() } }
   func covered(_ r: CGRect) -> Bool {
     let o = (status?["overlays"] as? [Any] ?? []).filter { !"\($0)".contains("toast") }; if o.isEmpty { return false }
     if let f = floats, o.count == f.count, o.allSatisfy({ $0 as? String == "layout" }) { return f.contains { $0.intersects(r) } }  // 떠 있는 카드는 겹칠 때만

@@ -37,7 +37,7 @@ extension App {
     let op = q["op"] as? String ?? ""
     switch op {
     case "open": openAny(q["url"] as? String ?? "", line: q["line"] as? Int ?? 0); reply(["result": "ok"])
-    case "info": reply(["result": ["url": web.url?.absoluteString ?? "", "title": web.title ?? "", "loading": web.isLoading, "visible": shown, "tab": at + 1, "typing": editing, "file": tab.file ?? ""]])
+    case "info": reply(["result": ["url": web.url?.absoluteString ?? "", "title": web.title ?? "", "loading": web.isLoading, "visible": shown, "tab": at + 1, "typing": editing, "key": panel.isKeyWindow, "file": tab.file ?? ""]])
     // 점검용: 주소창에 실제로 쳐서 Enter를 누른 것과 같은 길을 탄다
     case "address": finding = false; showTool(); panel.makeFirstResponder(addr); guard let e = addr.currentEditor() as? NSTextView else { reply(["error": "주소창이 입력 상태가 아닙니다"]); return }
       e.selectAll(nil); e.insertText(q["value"] as? String ?? "", replacementRange: e.selectedRange())
@@ -48,6 +48,7 @@ extension App {
     // 점검용: ⌘와 함께 키를 누른 것과 같은 길을 탄다. 값은 "글자 키번호"
     case "key": let a = (q["value"] as? String ?? "").split(separator: " ").map(String.init); guard a.count == 2, let k = UInt16(a[1]), let e = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: panel.windowNumber, context: nil, characters: a[0], charactersIgnoringModifiers: a[0], isARepeat: false, keyCode: k) else { reply(["error": "예: key \"ㅔ 35\""]); return }
       reply(["result": panel.performKeyEquivalent(with: e) ? "처리됨" : "무시됨"])
+    case "use": panel.makeKey(); reply(["result": "ok"])  // 점검용: 클릭해서 쓰기 시작한 것과 같다
     case "tabs": reply(["result": tabs.enumerated().map { "\($0.offset == at ? "*" : " ") \($0.offset + 1)  \($0.element.title)  \($0.element.file.map(files.short) ?? $0.element.web.url?.absoluteString ?? "")" }.joined(separator: "\n")])
     case "tab": let i = (Int(q["n"] as? String ?? "") ?? 0) - 1; if tabs.indices.contains(i) { select(i); reply(["result": "ok"]) } else { reply(["error": "그런 탭이 없습니다"]) }
     case "closetab": reply(["result": "ok"]); shut(at)

@@ -27,7 +27,9 @@ let keyLetters: [UInt16: String] = [0: "a", 1: "s", 2: "d", 3: "f", 4: "h", 5: "
 func shortcut(_ e: NSEvent) -> String? { let c = e.charactersIgnoringModifiers?.lowercased(); if let c = c, !c.isEmpty, c.allSatisfy({ $0.isASCII }) { return c }; return keyLetters[e.keyCode] ?? c }
 final class Panel: NSPanel {
   override var canBecomeKey: Bool { true }
-  var onKey: ((String) -> Bool)?
+  var onKey: ((String) -> Bool)?, onUse: (() -> Void)?
+  override func becomeKey() { super.becomeKey(); onUse?() }
+  override func sendEvent(_ e: NSEvent) { if [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(e.type) { onUse?() }; super.sendEvent(e) }
   override func performKeyEquivalent(with e: NSEvent) -> Bool {
     if e.modifierFlags.contains(.command), let c = shortcut(e) {
       let m: [String: Selector] = ["c": #selector(NSText.copy(_:)), "v": #selector(NSText.paste(_:)), "x": #selector(NSText.cut(_:)), "a": #selector(NSText.selectAll(_:))]
@@ -72,7 +74,7 @@ func locate(_ n: Node, _ r: CGRect, _ z: CGFloat, _ hit: (Node) -> Bool) -> CGRe
 let stateDir = NSHomeDirectory() + "/.local/state/pane-browser"
 func live(_ st: Node) -> Node? { readJSON(stateDir + "/herdr.json").flatMap { $0["name"] as? String == st["layout"] as? String ? $0 : nil } }
 func liveLayout(_ st: Node) -> Node? { live(st)?["layout"] as? Node ?? readJSON(appHome + "/layouts/\(st["layout"] as? String ?? "main").json") }
-struct Place { var tab: String, rect: CGRect }
+struct Place { var tab: String, rect: CGRect, pane = "" }
 // 창 왼쪽 위를 (0,0)으로 한, 이 터미널 칸 안쪽(제목줄 제외) 위치
 func myPlace(_ window: CGSize, _ st: Node) -> Place? {
   let z = num(st["zoom"]) ?? 1
@@ -87,7 +89,7 @@ func myPlace(_ window: CGSize, _ st: Node) -> Place? {
     var full = root; if zoomed == nil, full["gap"] == nil { full["gap"] = pane["gap"] ?? 1 }
     var pid = ""; guard var r = locate(full, main, z, { if mine($0) { pid = $0["id"] as? String ?? ""; return true }; return false }) else { return nil }
     if let zp = zoomed { if zp != pid { return Place(tab: "", rect: .zero) }; r = main }
-    return Place(tab: id, rect: CGRect(x: r.minX + 1, y: r.minY + 1, width: r.width - 2, height: r.height - 2))
+    return Place(tab: id, rect: CGRect(x: r.minX + 1, y: r.minY + 1, width: r.width - 2, height: r.height - 2), pane: pid)
   }
   return nil
 }
