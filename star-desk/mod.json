@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "별고래 창",
+  "link_handlers": [
+    { "kind": "url", "pattern": "^https?://" },
+    { "kind": "file", "pattern": "(?i)\\.(jpe?g|png|gif|heic|heif|webp|avif|tiff?|bmp|svg|mp4|mov|m4v|webm|mp3|m4a|wav|aac|aiff|flac|pdf)$" }
+  ]
+}

@@ -1,0 +1,4 @@
+PaneBrowser.app/
+.DS_Store
+# Herdr가 넣어 주는 타입 파일
+gpui-kit.d.ts
