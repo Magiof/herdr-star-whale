@@ -318,7 +318,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     if h != lastHost { lastHost = h; still = 0; hide(); return }  // 창이 움직이는 동안은 숨긴다
     still += 1; if still < 3 { return }
     guard let p = spot, p.tab == status?["tab"] as? String, !covered(p.rect), p.rect.width > 80, p.rect.height > 80 else { hide(); return }
-    let cg = p.rect.offsetBy(dx: h.minX, dy: h.minY).integral
+    let q = p.rect.offsetBy(dx: h.minX, dy: h.minY)  // Herdr의 테두리를 덮지 않게 안쪽으로 맞춘다
+    let cg = CGRect(x: ceil(q.minX), y: ceil(q.minY), width: floor(q.maxX) - ceil(q.minX), height: floor(q.maxY) - ceil(q.minY))
     if above.contains(where: { $0.intersects(cg) }) { hide(); return }
     let f = NSRect(x: cg.minX, y: NSScreen.screens[0].frame.height - cg.maxY, width: cg.width, height: cg.height)
     if f != last { last = f; panel.setFrame(f, display: true); if !drawer.isHidden { drawerOpen(true) }; log("frame \(cg)") }

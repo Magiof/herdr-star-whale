@@ -89,7 +89,7 @@ func myPlace(_ window: CGSize, _ st: Node) -> Place? {
     var full = root; if zoomed == nil, full["gap"] == nil { full["gap"] = pane["gap"] ?? 1 }
     var pid = ""; guard var r = locate(full, main, z, { if mine($0) { pid = $0["id"] as? String ?? ""; return true }; return false }) else { return nil }
     if let zp = zoomed { if zp != pid { return Place(tab: "", rect: .zero) }; r = main }
-    return Place(tab: id, rect: CGRect(x: r.minX + 1, y: r.minY + 1, width: r.width - 2, height: r.height - 2), pane: pid)
+    return Place(tab: id, rect: CGRect(x: r.minX + 1, y: r.minY + 2, width: r.width - 2, height: r.height - 3), pane: pid)
   }
   return nil
 }
