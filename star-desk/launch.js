@@ -8,6 +8,7 @@ import { drop, G, openLink, serve, syncAll } from "./glass.js";
 import { see } from "./view.js";
 import { report } from "./panebrowser.js";
 import { frames } from "./frame.js";
+import { guard, worker } from "./guard.js";
 
 const { S } = D;
 
@@ -20,12 +21,8 @@ export default class Launch {
     G.acts.close = name => D.shut(name);
     G.acts.large = name => D.toggleBig(name);
     G.acts.escape = name => { if (S.windows.get(name)?.before) D.toggleBig(name); };
-    cx.spawn(async cx => {
-      while (S.launcher === mine) {
-        const job = await D.nextJob();
-        try { await job?.(cx); } catch (e) { console.log(`star-desk: ${e?.stack ?? e}`); }
-      }
-    });
+    worker(cx, () => S.launcher === mine);
+    guard(cx, () => S.launcher === mine);
     cx.spawn(async cx => { while (S.launcher === mine) { this.command(await nextCommand()); cx.notify(); } });
     cx.spawn(cx => D.restore(cx));
     cx.spawn(cx => serve(cx, () => S.launcher === mine));
@@ -73,7 +70,7 @@ export default class Launch {
 
   render() {
     const t = theme();
-    if (D.needsSweep()) D.post(() => { D.sweep(); });
+    if (D.needsSweep() && !S.queue.length) D.post(() => { D.sweep(); });
     const button = (name, tip) => {
       const on = D.isOpen(name), c = D.CARDS[name];
       return div().id(`launch-${name}`).size(28).flex_none().flex().items_center().justify_center().rounded(7).cursor_pointer()

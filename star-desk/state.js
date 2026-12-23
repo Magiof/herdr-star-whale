@@ -202,6 +202,8 @@ export async function until(cx, test, ms = 3000) {
   return test() || null;
 }
 
+// Watched for a while after a move, so none is left without a place (guard.js).
+const moving = address => (S.moved ??= new Map()).set(address, { at: Date.now() });
 export const paneOf = address => panes().find(p => p.terminal === address);
 const shownTab = () => spaces().find(s => s.active)?.tabs.find(t => t.active)?.id;
 export const tabPanes = () => { const tab = shownTab(); return panes().filter(p => p.tab === tab); };
@@ -211,6 +213,7 @@ export function popOut(address, box) {
   const pane = paneOf(address);
   if (pane && panes().filter(p => p.tab === pane.tab).length < 2) return false;
   const name = `t-${address}`;
+  moving(address);
   openWindow(name, { terminal: address }, box);
   if (pane) {
     run("terminal.park", { terminal: address });
@@ -223,6 +226,7 @@ export function popOut(address, box) {
 
 // Back into the shown tab, beside `target` (else the last pane there).
 export function backToTab(address, { target, edge = "right" } = {}) {
+  moving(address);
   post(async cx => {
     if (paneOf(address)) {
       run("terminal.park", { terminal: address });
@@ -252,6 +256,7 @@ export function backToTab(address, { target, edge = "right" } = {}) {
 export function dockTerminal(address, side, at) {
   const pane = paneOf(address);
   if (pane && panes().filter(p => p.tab === pane.tab).length < 2) return;
+  moving(address);
   if (pane) run("terminal.park", { terminal: address });
   dockCard(`t-${address}`, side, at);
   if (pane) post(async cx => { if (await until(cx, () => !paneOf(address))) await hc(["keep", address]); });
