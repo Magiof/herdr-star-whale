@@ -55,7 +55,7 @@ export default class Drag {
     if (!this.box || d.mode === "size") return;
     const root = D.tree(), z = D.zoom();
     const rects = measure(root, { x: 0, y: 0, w: this.box.width, h: this.box.height }, z);
-    this.zone = zoneAt(root, rects, this.at, { zoom: z, self: d.pane ?? d.card, panes: d.pane ? paneRects(rects) : [] });
+    this.zone = zoneAt(root, rects, this.at, { zoom: z, self: d.pane ?? d.card, panes: D.terminalOf(d.card) ? paneRects(rects) : [] });
   }
 
   // The outline of a window being resized, window px.
@@ -83,7 +83,7 @@ export default class Drag {
       const r = this.sized();
       return D.openWindow(d.card, S.windows.get(d.card)?.content, { x: r.x, y: r.y, w: r.w / z, h: r.h / z });
     }
-    if (zone.kind === "beside") return D.backToTab(d.terminal, { target: zone.pane, edge: zone.edge });
+    if (zone.kind === "beside") return D.backToTab(D.terminalOf(d.card), { target: zone.pane, edge: zone.edge });
     if (zone.kind === "dock") return d.terminal ? D.dockTerminal(d.terminal, zone.side, zone.at) : D.dockCard(d.card, zone.side, zone.at);
     if (d.mode === "hint") return;
     const g = this.ghost(), box = { x: g.x, y: g.y, w: d.w, h: d.h };

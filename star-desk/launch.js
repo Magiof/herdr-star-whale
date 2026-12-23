@@ -65,7 +65,9 @@ export default class Launch {
     if (c.startsWith("out-")) return D.popOut(c.slice(4));
     if (c.startsWith("back-")) return D.backToTab(c.slice(5));
     const [, edge, terminal] = /^beside-(left|right|top|bottom)-(.+)$/.exec(c) ?? [];
-    if (edge) return D.backToTab(terminal, { edge, target: D.tabPanes().find(p => p.terminal !== terminal)?.pane });
+    // "beside-bottom-t32@t20": t32 under t20.
+    const [moved, next] = (terminal ?? "").split("@");
+    if (edge) return D.backToTab(moved, { edge, target: D.tabPanes().find(p => next ? p.terminal === next : p.terminal !== moved)?.pane });
     if (D.CARDS[c]) return D.isOpen(c) ? D.shut(c) : D.open(c);
   }
 

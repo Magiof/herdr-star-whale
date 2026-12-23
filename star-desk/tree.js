@@ -120,8 +120,8 @@ export const depth = v => v && typeof v === "object" ? 1 + Math.max(0, ...Object
 const inside = (r, p) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
 
 // Where a drop at `p` lands. Along the edges of the desk it docks, on the outer
-// quarter of a terminal (for a terminal of the same tab) it goes beside it,
-// anywhere else it floats.
+// part of a terminal in the tab (for any terminal) it goes beside it, anywhere
+// else it floats.
 export function zoneAt(root, rects, p, { zoom = 1, panes = [], self = null } = {}) {
   const desk = rects.get(DESK);
   if (!desk) return { kind: "float" };
@@ -133,7 +133,7 @@ export function zoneAt(root, rects, p, { zoom = 1, panes = [], self = null } = {
     if (pane.id === self || !inside(pane, p)) continue;
     const fx = (p.x - pane.x) / pane.w, fy = (p.y - pane.y) / pane.h;
     const [far, edge] = [[fx, "left"], [1 - fx, "right"], [fy, "top"], [1 - fy, "bottom"]].sort((a, b) => a[0] - b[0])[0];
-    if (far < 0.25) return { kind: "beside", pane: pane.id, edge, rect: half(pane, edge) };
+    if (far < 0.35) return { kind: "beside", pane: pane.id, edge, rect: half(pane, edge) };
   }
   return { kind: "float" };
 }

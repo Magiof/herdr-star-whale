@@ -90,7 +90,7 @@ export default class Title {
       .bg(night ? D.NIGHT : floating ? t.surface : t.background)
       .on_hover((h, cx) => { this.hover = h; cx.notify(); })
       .on_mouse_down("left", e => this.down(e))
-      .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "star-desk", kind: "popup", width: 190, props: { role: "menu", card: this.card } }); })
+      .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "star-desk", kind: "popup", width: 230, props: { role: "menu", card: this.card } }); })
       .on_window_mouse_move(e => this.moved(e))
       .on_window_mouse_up("left", e => this.up(e))
       .child(div().flex_none().opacity(quiet ? 0.35 : 1).child(pic?.icon && !pic.tint ? image(pic.icon).size(14) : svg(pic?.icon ?? D.card(this.card).icon).size(14).text_color(floating ? t.accent : dim)))
